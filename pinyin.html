@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174c3c">
+  <meta name="description" content="输入一个拼音，看见每一次状态转移。基于 j、q、x 的确定性有穷自动机交互实验，包含 42 个合法音节与 Python 源码。">
+  <title>拼音实验室 · 看见每一次状态转移</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%23174c3c'/%3E%3Ctext x='24' y='33' fill='%23f6f5ee' text-anchor='middle' font-size='32' font-family='Georgia'%3Ej%3C/text%3E%3C/svg%3E">
+  <style>
+:root{--paper:#f7f7f0;--ink:#233b32;--green:#19553f;--muted:#758078;--line:#dfe3d8;--mint:#eaf0e5;--orange:#ac593c;--white:#fffefa;font-family:Inter,"Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--ink);background:var(--paper);font-synthesis:none;scroll-behavior:smooth;scroll-padding-top:26px}
+*{box-sizing:border-box}body{margin:0}button,input,a{-webkit-tap-highlight-color:transparent}button,input{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer}a{color:inherit;text-decoration:none}button:disabled{cursor:default;opacity:.4}button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #b08245;outline-offset:4px}button{border:0}button:hover:not(:disabled),a:hover{filter:brightness(.94)}.wrap{max-width:1320px;margin:0 auto;padding-left:48px;padding-right:48px}.site-header{height:100px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:24px}.brand{display:flex;gap:12px;align-items:center;font-weight:700;font-size:18px;letter-spacing:1px}.brand small{font-size:9px;display:block;letter-spacing:2.6px;margin-top:5px;font-weight:500}.brand-icon{position:relative;width:42px;height:44px;background:var(--green);color:var(--paper);border-radius:12px;font:italic 40px Georgia;text-align:center;padding-right:7px;line-height:37px}.brand-icon span{position:absolute;font:18px system-ui;right:6px;top:3px}.site-header nav{display:flex;align-items:center;gap:34px;font-size:13px}.nav-active:after{content:"";display:block;width:4px;height:4px;border-radius:50%;background:var(--green);margin:8px auto -12px}.source-button{display:flex;gap:10px;align-items:center;border:1px solid #d1d8cc;border-radius:7px;background:transparent;padding:11px 15px;font-size:12px;color:var(--ink)}.source-button span:first-child{font-family:monospace}.hero{display:flex;justify-content:space-between;align-items:center;padding-top:52px;padding-bottom:52px;gap:45px}.eyebrow{display:flex;align-items:center;gap:10px;font-size:9px;letter-spacing:1.2px;color:#738176}.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green)}.eyebrow-line{height:1px;width:20px;background:#becabd}.hero h1{margin:21px 0 15px;font-size:51px;line-height:1.35;letter-spacing:-2px;font-weight:650}.hero h1 span{color:var(--green)}.hero p{font-size:13px;line-height:1.9;color:var(--muted);margin:0}.hero-aside{width:355px;margin-right:26px}.hero-letters{position:relative;display:flex;gap:32px;align-items:center;justify-content:center;height:132px;font:italic 116px Georgia,serif;line-height:1;color:var(--green)}.hero-letters span:nth-child(2){color:#91a785}.hero-letters span:nth-child(3){color:#bc9c73}.hero-letters svg{position:absolute;bottom:-11px;width:290px;height:32px;fill:none;stroke:#c2cdb9;stroke-width:1.3}.hero-caption{margin:28px 0 23px;text-align:center;font-size:11px;color:var(--muted);letter-spacing:1.2px}.hero-stats{border-top:1px solid var(--line);padding-top:16px;display:flex;justify-content:space-around;gap:16px}.hero-stats span{color:var(--muted);font-size:10px}.hero-stats strong{font:26px Georgia;display:block;color:var(--ink);margin-bottom:7px}.section{margin-bottom:56px}.section-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:16px}.section-heading h2{margin:0;font-size:18px;font-weight:600;display:flex;align-items:center;gap:12px}.section-number{font:italic 15px Georgia;color:#91a087}.section-note{font-size:11px;color:var(--muted);letter-spacing:1px}.lab{display:grid;grid-template-columns:330px minmax(0,1fr);border:1px solid #d8e0d2;border-radius:12px;overflow:hidden;background:var(--white);box-shadow:0 5px 18px #33492b04}.console{padding:25px;background:#eef2e9;border-right:1px solid #d8e0d2;display:flex;flex-direction:column}.console-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}.small-label{font-size:9px;letter-spacing:1.4px;color:#7f8b7d;font-weight:500}.scope-pill{font:11px monospace;letter-spacing:3px;color:#536e53;background:#e1e9da;padding:5px 9px;border-radius:4px}label{font-size:12px;display:block;margin-bottom:10px}.input-shell{display:flex;border:1px solid #bacbb2;border-radius:8px;background:var(--white);padding:7px;align-items:center}.input-shell:focus-within{box-shadow:0 0 0 3px #bacbb244;border-color:var(--green)}.input-shell input{border:0;background:transparent;width:100%;min-width:0;outline:none;font:34px Georgia,serif;letter-spacing:1px;color:var(--green);padding:9px 9px 12px}.run-button{color:white;background:var(--green);height:38px;min-width:38px;border-radius:6px;font-size:25px}.input-hint{font-size:9px;color:var(--muted);line-height:1.8;margin:10px 0 14px}.examples{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:25px}.examples>span{font-size:10px;color:var(--muted);margin-right:2px}.examples button{border:1px solid #d8dfd1;border-radius:4px;font:11px Georgia;background:transparent;color:#60705e;padding:5px 8px}.examples button i{color:var(--orange);font-style:normal}.playback-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.mono{font:10px monospace;color:#768473}.letter-strip{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;min-height:52px}.letter{display:flex;align-items:center;justify-content:center;flex:0 0 32px;height:36px;border:1px solid #d4dece;background:#f8faf4;border-radius:5px;color:#a6b19e;font:21px Georgia}.letter.read{background:#dde8d5;color:var(--green);border-color:#b7cba9}.letter.current{background:var(--green);color:white;border-color:var(--green)}.letter.bad{background:#f4dfd5;border-color:#cba393;color:var(--orange)}.letter.empty{font-size:13px;flex-basis:100%;justify-content:flex-start;padding-left:12px}.controls{display:flex;gap:7px;margin-top:9px;align-items:center}.primary-button,.secondary-button,.icon-button{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;border-radius:6px;font-size:11px;min-height:37px;padding:10px 13px;line-height:1.2}.primary-button{background:var(--green);color:white;gap:7px}.secondary-button{background:transparent;border:1px solid #cbd5c3;color:var(--green)}.icon-button{background:transparent;border:1px solid #cbd5c3;color:var(--green);font-size:21px;min-width:35px;padding:5px}.controls .primary-button{flex:1}.verdict{margin-top:20px;background:#e5ebdd;border:1px solid #d7e0ce;border-radius:7px;padding:15px;min-height:96px}.verdict-title{font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px}.verdict-title::before{content:"○";font-size:16px}.verdict p{font-size:10px;color:#73816b;line-height:1.8;margin:7px 0 0}.verdict.accepted{background:#e0edd9;border-color:#bdd3b2}.verdict.accepted .verdict-title::before{content:"✓"}.verdict.rejected{background:#f7e9e1;border-color:#e6cabc;color:var(--orange)}.verdict.rejected .verdict-title::before{content:"×"}.verdict.rejected p{color:#a1715b}.console-foot{margin-top:auto;padding-top:20px;font-size:9px;color:#7b8974;display:flex;align-items:center;gap:6px}.dot-outline{border:1px solid #8fa084;border-radius:50%;width:6px;height:6px}.graph-panel{padding:24px 25px 17px;min-width:0;display:flex;flex-direction:column}.graph-header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.graph-header h3{font-size:13px;font-weight:600;margin:0 0 6px}.graph-header p{font-size:10px;color:var(--muted);margin:0}.dfa-badge{font:9px monospace;border:1px solid #e1e5db;border-radius:30px;padding:6px 10px;color:#6d7c68;white-space:nowrap}.graph-scroll{overflow-x:auto;flex:1;display:flex;align-items:center;background-image:radial-gradient(#d5ddce 0.7px,transparent 0.7px);background-size:18px 18px;margin-top:13px}#graph{width:100%;min-width:570px;max-height:390px;overflow:visible}.edge-path{stroke:#c3ccbc;stroke-width:1.5;fill:none;marker-end:url(#arrow);transition:stroke .25s}.edge.active .edge-path{stroke:var(--green);stroke-width:2.6}.edge-label{font:12px Georgia;fill:#7f8a78;paint-order:stroke;stroke:var(--white);stroke-width:6px;stroke-linejoin:round}.edge.active .edge-label{fill:var(--green);font-weight:bold}.node{cursor:pointer;outline:none}.node .outer{fill:var(--white);stroke:#b9c7b0;stroke-width:1.5;transition:fill .25s}.node .inner{fill:none;stroke:#b9c7b0;stroke-width:1}.node text{font:13px ui-monospace,monospace;fill:#5c7053;text-anchor:middle;dominant-baseline:middle;pointer-events:none}.node.visited .outer{fill:#e5eedc;stroke:#6f9062}.node.active .outer{fill:var(--green);stroke:var(--green);stroke-width:2}.node.active .inner{stroke:#e8f1e1}.node.active text{fill:white}.node.dead .outer{stroke:#c9b5a6;stroke-dasharray:3 3}.node.dead.active .outer{fill:var(--orange);stroke:var(--orange)}.node:focus .outer,.node:hover .outer{stroke-width:3}.node-caption{font:9px system-ui;fill:#939c8c}.graph-legend{display:flex;gap:20px;font-size:9px;justify-content:center;color:#87917e;align-items:center;padding:12px 0 16px}.graph-legend span{display:flex;gap:6px;align-items:center}.legend-circle{width:12px;height:12px;border:1px solid #a6b39e;border-radius:50%}.legend-circle.final{outline:1px solid #a6b39e;outline-offset:2px;width:8px;height:8px;margin:2px}.legend-line{width:16px;height:2px;background:var(--green)}.state-insight{display:flex;gap:12px;align-items:center;border-top:1px solid #e4e8de;padding-top:14px;min-height:61px}.state-badge{min-width:32px;height:32px;display:flex;align-items:center;justify-content:center;font:12px monospace;background:#eef2e9;border:1px solid #dce3d4;border-radius:6px}.state-insight strong{font-size:11px;font-weight:500}.state-insight p{font-size:9px;color:#87907f;margin:5px 0 0;line-height:1.6}.trace-row{display:flex;align-items:center;gap:20px;padding:17px 20px;border:1px solid var(--line);border-top:0;margin-top:-1px;background:#f1f3eb;border-radius:0 0 9px 9px}.trace{display:flex;align-items:center;gap:8px;flex:1;overflow-x:auto;white-space:nowrap;padding:3px;font:11px monospace;min-height:25px}.trace em{font:10px Georgia;color:#87967d}.trace .trace-node{border-radius:3px;background:#e2e9da;padding:5px 7px;color:#57724a}.trace .trace-node:last-child{background:var(--green);color:white}.text-button{background:none;color:var(--green);font-size:10px;white-space:nowrap;padding:3px 0}.diagram-note{font-size:9px;line-height:1.8;color:#92998b;margin:12px 0 0;padding-left:3px}.library{display:grid;grid-template-columns:330px minmax(0,1fr);gap:30px;padding:30px;border:1px solid #e0e3d8;border-radius:10px;background:#f0f2e9}.library-intro{padding-right:20px}.library-intro h3{font-size:26px;font-weight:500;line-height:1.5;margin:15px 0 10px}.library-intro p{color:var(--muted);font-size:11px;line-height:1.9}.filter-tabs{display:flex;gap:8px;margin-top:22px}.filter-tabs button{border:1px solid #ced6c6;border-radius:5px;background:transparent;color:#6d7d60;padding:8px 16px;font:22px Georgia;min-width:64px}.filter-tabs button[aria-selected=true]{background:var(--green);border-color:var(--green);color:#fff}.filter-tabs small{font:8px monospace;margin-left:8px;vertical-align:middle;opacity:.65}.syllable-content{display:flex;flex-direction:column;justify-content:center;min-width:0}.syllable-caption{display:flex;justify-content:space-between;font-size:10px;color:#809075;margin-bottom:14px}.syllable-caption span:first-child{color:#425e38;font-size:11px}.syllable-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}.syllable-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #d8e1ce;border-radius:6px;background:#fafbf5;min-height:86px;transition:background .2s,transform .2s;position:relative;color:#31572c}.syllable-grid button:hover{background:#e4eddc;transform:translateY(-2px)}.syllable-grid .syllable{font:21px Georgia}.syllable-grid .hanzi{font-size:10px;margin-top:9px;color:#9aa78e}.notes{display:grid;grid-template-columns:1fr 1.3fr;gap:55px}.definition{padding:25px 28px;border:1px solid var(--line);border-radius:8px;background:#fafaf4}.formula{font:italic 29px Georgia;margin:21px 0 25px;color:var(--green)}dl{margin:0}dl>div{display:flex;gap:17px;align-items:baseline;margin:13px 0}dt{font:italic 16px Georgia;width:15px;color:var(--green)}dd{margin:0;font-size:10px;color:#7e8876;line-height:1.6}.reference{display:inline-block;font-size:10px;color:var(--green);border-bottom:1px solid #bacbb0;padding-bottom:4px;margin-top:18px}.questions details{border-bottom:1px solid var(--line);padding:19px 0}.questions details:first-child{padding-top:6px}.questions summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:15px;font-size:12px;font-weight:500;line-height:1.8}.questions summary::-webkit-details-marker{display:none}.questions summary span{color:#92a086;font-size:17px}.questions details[open] summary span{transform:rotate(45deg)}.questions p{font-size:11px;line-height:2;color:#87917f;padding-right:28px;margin-bottom:3px}.check-bar{margin-top:30px;padding:19px 23px;border:1px solid #dce3d3;border-radius:7px;display:flex;justify-content:space-between;align-items:center;gap:20px;background:#edf2e7}.check-bar>div{display:flex;align-items:center;gap:15px}.check-icon{border:1px solid #b7c9a9;border-radius:50%;height:30px;width:30px;display:flex;align-items:center;justify-content:center;color:#6b8c56}.check-bar strong{font-size:11px;font-weight:500;display:block}.check-bar small{display:block;font-size:9px;color:#87987a;margin-top:6px;line-height:1.7}footer{display:flex;justify-content:space-between;align-items:center;gap:20px;border-top:1px solid var(--line);height:94px;font-size:9px;color:#98a08f}.footer-brand{font-size:11px;color:#5f7255}.footer-brand span{margin:0 9px;color:#c0c9b8}footer a{font-size:10px;color:#637f56}.skip{position:fixed;left:10px;top:-60px;padding:10px;background:var(--green);color:white;z-index:20}.skip:focus{top:10px}dialog{border:1px solid #cad5c2;border-radius:12px;padding:28px;width:min(850px,92vw);max-height:85vh;background:var(--paper);color:var(--ink)}dialog::backdrop{background:#1a3029aa;backdrop-filter:blur(5px)}.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:20px}.dialog-head h2{font-size:23px;font-weight:500;margin:12px 0}.dialog-head .icon-button{border:0}dialog>p{font-size:11px;color:var(--muted)}dialog pre{background:#1b3027;border-radius:7px;padding:22px;max-height:48vh;overflow:auto;color:#d0dfc6;font:11px/1.9 monospace;tab-size:4;white-space:pre}.dialog-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px}.dialog-foot code{font-size:10px;color:#708065}
+@media(min-width:1400px){.hero h1{font-size:58px}.hero{padding-top:62px;padding-bottom:62px}}
+@media(max-width:1100px){.wrap{padding-left:28px;padding-right:28px}.hero h1{font-size:42px}.hero-aside{width:290px;margin-right:0}.lab{grid-template-columns:290px minmax(0,1fr)}.console{padding:22px 20px}.graph-panel{padding:23px 17px 15px}.graph-scroll{min-height:310px}.library{grid-template-columns:230px minmax(0,1fr);gap:20px;padding:25px}.syllable-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.syllable-grid button{min-height:70px}.notes{gap:30px}.site-header nav{gap:22px}.hero-stats{gap:8px}.graph-legend{gap:12px}.hero-letters{font-size:100px;gap:25px}.source-button{font-size:10px}}
+@media(max-width:760px){.wrap{padding-left:20px;padding-right:20px}.site-header{height:80px;gap:12px}.brand{font-size:15px;gap:8px}.brand-icon{width:34px;height:36px;font-size:33px;line-height:30px;border-radius:9px}.brand-icon span{font-size:14px}.brand small{font-size:7px;letter-spacing:1.8px}.site-header nav{display:none}.source-button{padding:9px 11px}.hero{padding-top:35px;padding-bottom:34px;gap:20px}.eyebrow{font-size:8px;letter-spacing:.3px}.eyebrow-line{width:12px}.hero h1{font-size:36px;letter-spacing:-1.4px;margin-top:19px}.hero h1 span{display:block}.hero p{font-size:11px}.hero-aside{display:none}.section{margin-bottom:35px}.section-heading{margin-bottom:15px}.section-heading h2{font-size:16px}.section-note{font-size:9px;letter-spacing:0}.lab{grid-template-columns:1fr}.console{border-right:0;border-bottom:1px solid #d8e0d2;padding:23px}.console-top{margin-bottom:20px}.input-shell input{font-size:34px}.input-hint{font-size:10px}.examples{margin-bottom:20px}.examples button{font-size:12px}.controls .primary-button{flex:none;min-width:125px}.controls{gap:9px}.primary-button,.secondary-button{min-height:40px;font-size:12px}.icon-button{min-height:40px}.verdict{min-height:86px;margin-top:17px}.verdict p{font-size:11px}.console-foot{padding-top:15px}.graph-panel{padding:23px 14px 16px}.graph-scroll{margin-top:10px;min-height:320px}#graph{min-width:590px}.graph-header{padding:0 6px}.graph-header h3{font-size:14px}.graph-header p{font-size:10px}.graph-legend{font-size:9px;gap:17px}.state-insight{margin:0 6px}.state-insight strong{font-size:11px}.state-insight p{font-size:10px}.trace-row{gap:10px;padding:14px 12px;flex-wrap:wrap}.trace{flex-basis:65%;max-width:calc(100% - 70px)}.trace-row .text-button{margin-left:auto;margin-top:5px}.diagram-note{font-size:10px}.library{grid-template-columns:1fr;padding:24px;gap:24px}.library-intro{padding:0}.library-intro h3{font-size:24px;margin:12px 0}.library-intro h3 br{display:none}.library-intro p{font-size:11px}.filter-tabs{margin-top:18px}.syllable-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.syllable-grid button{min-height:76px}.syllable-grid .syllable{font-size:21px}.notes{grid-template-columns:1fr;gap:25px}.definition{padding:24px}.formula{font-size:28px}dd{font-size:11px}.questions summary{font-size:12px}.questions p{font-size:11px;padding-right:10px}.check-bar{align-items:flex-start;flex-direction:column;padding:19px}.check-bar small{font-size:10px}.check-bar .secondary-button{margin-left:45px}.check-bar strong{font-size:11px}footer{height:auto;padding-top:24px;padding-bottom:24px;flex-wrap:wrap;gap:17px}footer>span:nth-child(2){display:none}.dialog-foot{flex-wrap:wrap}dialog{padding:20px}.dialog-head h2{font-size:21px}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
+
+</style>
+  
+</head>
+<body>
+<noscript>本实验需要启用 JavaScript。请用电脑上的 Edge 或 Chrome 打开本文件。</noscript>
+  <a class="skip" href="#experiment">跳到识别实验</a>
+  <header class="site-header wrap">
+    <a class="brand" href="#"><span class="brand-icon" aria-hidden="true">j<span>↗</span></span><span>拼音实验室<small>PINYIN LAB</small></span></a>
+    <nav aria-label="主要导航"><a class="nav-active" href="#experiment">识别实验</a><a href="#syllables">音节图鉴</a><a href="#principles">原理笔记</a></nav>
+    <button class="source-button" data-source><span aria-hidden="true">&lt;/&gt;</span> Python 源码 <span aria-hidden="true">↗</span></button>
+  </header>
+  <main>
+    <section class="hero wrap">
+      <div><div class="eyebrow"><span class="live-dot"></span> 形式语言与自动机 <span class="eyebrow-line"></span> INTERACTIVE STUDY 01</div><h1>让拼音，<span>走给你看。</span></h1><p>从一个字母出发，沿着规则前进。<br>亲手运行一个有穷自动机，看懂拼音被接受的每一步。</p></div>
+      <div class="hero-aside" aria-label="探索 j、q、x 三个声母"><div class="hero-letters"><span>j</span><span>q</span><span>x</span><svg viewBox="0 0 310 32" aria-hidden="true"><path d="M12 18 C70 -2 135 38 200 12 S270 7 295 13"/><path d="m287 7 10 6-11 6"/></svg></div><div class="hero-caption">三个声母，一套规则，无数次尝试。</div><div class="hero-stats"><span><strong>42</strong> 合法音节</span><span><strong>12</strong> 有限状态</span><span><strong>01</strong> 清晰路径</span></div></div>
+    </section>
+
+    <section class="wrap section" id="experiment">
+      <div class="section-heading"><h2><span class="section-number">01</span> 识别实验</h2><span class="section-note">输入 → 转移 → 判断</span></div>
+      <div class="lab">
+        <aside class="console">
+          <div class="console-top"><span class="small-label">YOUR INPUT</span><span class="scope-pill">j / q / x</span></div>
+          <form id="input-form"><label for="pinyin-input">输入一个拼音音节</label><div class="input-shell"><input id="pinyin-input" name="pinyin" value="jiang" placeholder="例如 jiang" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="input-hint"><button class="run-button" type="submit" aria-label="立即识别" title="立即识别">↗</button></div><p class="input-hint" id="input-hint">小写字母 · 无声调 · 单个音节<br>保留原始输入，不自动去空格或转换大小写。</p></form>
+          <div class="examples"><span>试一试</span><button data-word="jiang">jiang</button><button data-word="jiong">jiong</button><button data-word="xue">xue</button><button data-word="jua">jua <i>?</i></button></div>
+          <div class="playback-heading"><span class="small-label">逐字读取</span><span id="read-count" class="mono">0 / 5</span></div>
+          <div id="letter-strip" class="letter-strip" aria-label="字符读取进度"></div>
+          <div class="controls"><button id="play" class="primary-button">▶ 自动演示</button><button id="step" class="secondary-button">下一步 →</button><button id="reset" class="icon-button" aria-label="重新开始" title="重新开始">↺</button></div>
+          <div id="verdict" class="verdict" aria-live="polite"><div class="verdict-title" id="verdict-title"></div><p id="verdict-detail"></p></div>
+          <div class="console-foot"><span class="dot-outline"></span> 读完整个输入，才决定是否接受。</div>
+        </aside>
+        <div class="graph-panel">
+          <div class="graph-header"><div><h3>状态转移图</h3><p>每一条边，都是一个字母的去向。</p></div><span class="dfa-badge">DFA · 确定性</span></div>
+          <div class="graph-scroll"><svg id="graph" viewBox="0 0 840 455" role="group" aria-label="拼音自动机状态图。可选择状态查看说明。"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs><g id="graph-edges"></g><g id="graph-nodes"></g></svg></div>
+          <div class="graph-legend"><span><i class="legend-circle"></i>普通状态</span><span><i class="legend-circle final"></i>接受状态</span><span><i class="legend-line"></i>已走过的路径</span></div>
+          <div class="state-insight"><span id="state-badge" class="state-badge">S</span><div><strong id="state-title"></strong><p id="state-detail"></p></div></div>
+        </div>
+      </div>
+      <div class="trace-row"><span class="small-label">本次路径</span><div id="trace" class="trace" aria-live="polite"></div><button id="finish" class="text-button">直接看结果 ↗</button></div>
+      <p class="diagram-note">图中省略通向 D 的默认边：未标出的字母转移都进入死状态 D；a–z 以外的字符直接拒绝。单击状态可查看说明。</p>
+    </section>
+
+    <section class="wrap section library-section" id="syllables">
+      <div class="section-heading"><h2><span class="section-number">02</span> 音节图鉴</h2><span class="section-note">42 个音节，都有路可走。</span></div>
+      <div class="library"><div class="library-intro"><div class="small-label">THE SYLLABLE COLLECTION</div><h3>选一个音节，<br>出发。</h3><p>三个声母共享 14 种拼写后缀。<br>点击任意音节，带入上方实验。</p><div class="filter-tabs" role="tablist" aria-label="按声母筛选"><button role="tab" aria-selected="true" data-filter="j">j <small>14</small></button><button role="tab" aria-selected="false" data-filter="q">q <small>14</small></button><button role="tab" aria-selected="false" data-filter="x">x <small>14</small></button></div></div><div class="syllable-content"><div class="syllable-caption"><span id="collection-title">声母 j</span><span>点击即可体验 ↗</span></div><div id="syllable-grid" class="syllable-grid" role="tabpanel" aria-label="合法音节"></div></div></div>
+    </section>
+
+    <section class="wrap section" id="principles">
+      <div class="section-heading"><h2><span class="section-number">03</span> 原理笔记</h2><span class="section-note">把“为什么”也弄明白。</span></div>
+      <div class="notes"><article class="definition"><span class="small-label">一个模型，五个部分</span><div class="formula">M = (Q, Σ, δ, S, F)</div><dl><div><dt>Q</dt><dd>12 个状态组成的有限集合</dd></div><div><dt>Σ</dt><dd>输入字母表：小写 a–z</dd></div><div><dt>δ</dt><dd>每个状态、每个字母，唯一的下一站</dd></div><div><dt>S</dt><dd>每一次识别的起点</dd></div><div><dt>F</dt><dd>接受状态：I、IA、IAN、IN、U、T</dd></div></dl><a class="reference" href="https://fla.cuijiacai.com/02-fa/" target="_blank" rel="noopener noreferrer">课程参考（需联网）</a></article>
+        <div class="questions"><details open><summary>经过双圆，为什么还不能立刻接受？<span>+</span></summary><p>双圆表示接受状态，但必须等输入结束。比如 ji 已经合法，继续输入 a 会变成 jia；继续输入 z 则进入死状态。因此，jiz 仍然被拒绝。</p></details><details><summary>为什么 jua、jio、jion 会被拒绝？<span>+</span></summary><p>它们只走到非接受状态 UA、IO、ION。jua 还需要 n 才成为 juan；jio 需要 ng 才成为 jiong；jion 还需要 g。拼写前缀并不等于完整音节。</p></details><details><summary>ju 里的 u，为什么不是 ü？<span>+</span></summary><p>按汉语拼音的拼写规则，ü 在 j、q、x 后省略两点，写成 u。因此，本实验接受 ju、que、xuan 等规范拼写，不接受 jü 或 jv。</p></details><details><summary>网页与 Python 程序有什么关系？<span>+</span></summary><p>网页使用 JavaScript 实现同一张状态转移表，所有识别在浏览器内完成。Python 原程序可完整下载。两者都保留原始输入，拒绝大写、声调、空白及多音节组合。</p><button class="text-button" data-source>查看原始 Python 程序 ↗</button></details></div>
+      </div>
+      <div class="check-bar"><div><span class="check-icon">✓</span><span><strong>规则可以看，也经得起验证。</strong><small id="test-output" role="status">运行 42 个合法音节、37 个边界输入与单字符编辑测试。</small></span></div><button id="test-button" class="secondary-button">运行自检 ↗</button></div>
+    </section>
+  </main>
+  <footer class="wrap"><span class="footer-brand">拼音实验室 <span>/</span> PINYIN LAB</span><span>离线演示版 · 无需登录 · 所有计算均在本机完成</span><a href="#" data-python-download>下载 Python 程序 ↓</a></footer>
+  <dialog id="source-dialog"><div class="dialog-head"><div><span class="small-label">SOURCE CODE</span><h2>从这份 Python 开始。</h2></div><button id="close-dialog" class="icon-button" aria-label="关闭源码窗口">×</button></div><p>原始程序包含完整转移表、命令行入口和自动测试。</p><pre><code id="python-code">正在加载源码…</code></pre><div class="dialog-foot"><code>python pinyin_dfa.py --test</code><a class="primary-button" href="#" data-python-download>下载 .py 文件 ↓</a></div></dialog>
+<script>
+(function(){
+"use strict";
+const EDGES = {
+  S: { j: 'C', q: 'C', x: 'C' }, C: { i: 'I', u: 'U' },
+  I: { a: 'IA', e: 'T', n: 'IN', o: 'IO', u: 'T' },
+  IA: { n: 'IAN', o: 'T' }, IAN: { g: 'T' }, IN: { g: 'T' },
+  IO: { n: 'ION' }, ION: { g: 'T' }, U: { a: 'UA', e: 'T', n: 'T' },
+  UA: { n: 'T' }, T: {}, D: {}
+};
+const FINAL = new Set(['I', 'IA', 'IAN', 'IN', 'U', 'T']);
+const WORDS = 'ji jia jian jiang jiao jie jin jing jiong jiu ju juan jue jun qi qia qian qiang qiao qie qin qing qiong qiu qu quan que qun xi xia xian xiang xiao xie xin xing xiong xiu xu xuan xue xun'.split(' ');
+const INVALID = ['', 'j', 'q', 'x', 'jio', 'jion', 'jua', 'qio', 'qion', 'qua', 'xio', 'xion', 'xua', 'ja', 'qe', 'xo', 'jii', 'jiongx', 'juang', 'qong', 'xuang', 'jü', 'jv', 'JI', 'Ji', 'ji1', 'jī', ' ji', 'ji ', 'j i', 'ji\n', 'ji\t', 'ji\x00', 'jiqi', 'ni', '你好', 'ｊｉ'];
+function analyze(text) {
+  let state = 'S';
+  const steps = [];
+  for (const ch of text) {
+    if (!/^[a-z]$/.test(ch)) {
+      steps.push({ from: state, ch, to: null, outside: true });
+      return { steps, accepted: false, end: null };
+    }
+    const next = EDGES[state][ch] ?? 'D';
+    steps.push({ from: state, ch, to: next, outside: false });
+    state = next;
+  }
+  return { steps, accepted: FINAL.has(state), end: state };
+}
+const recognize = text => analyze(text).accepted;
+function runTests() {
+  const expected = new Set(WORDS), mutations = new Set(), alphabet = 'abcdefghijklmnopqrstuvwxyz';
+  for (const word of WORDS) {
+    for (let i = 0; i <= word.length; i++) for (const ch of alphabet) mutations.add(word.slice(0, i) + ch + word.slice(i));
+    for (let i = 0; i < word.length; i++) {
+      mutations.add(word.slice(0, i) + word.slice(i + 1));
+      for (const ch of alphabet) mutations.add(word.slice(0, i) + ch + word.slice(i + 1));
+    }
+  }
+  const failures = [...WORDS, ...INVALID, ...mutations].filter(word => recognize(word) !== expected.has(word));
+  return { valid: WORDS.length, invalid: INVALID.length, mutations: mutations.size, failures };
+}
+
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const positions = { S:[55,235], C:[165,235], I:[295,125], IA:[435,65], IAN:[585,65], IN:[435,165], IO:[435,265], ION:[585,265], U:[295,345], UA:[435,395], T:[755,165], D:[755,395] };
+const paths = [
+  ['S','C','j,q,x','M80 235 H138',110,223],
+  ['C','I','i','M183 217 L276 143',225,179],
+  ['C','U','u','M183 253 L276 327',225,296],
+  ['I','IA','a','M318 115 L411 75',363,85],
+  ['I','T','e,u','M300 101 C330 -10 755 -10 755 138',548,15],
+  ['I','IN','n','M320 132 L409 158',363,138],
+  ['I','IO','o','M312 145 L417 245',352,216],
+  ['IA','IAN','n','M460 65 H558',509,52],
+  ['IA','T','o','M458 76 C550 120 650 122 728 157',610,120],
+  ['IAN','T','g','M609 76 L731 150',680,108],
+  ['IN','T','g','M460 165 H728',610,181],
+  ['IO','ION','n','M460 265 H558',508,252],
+  ['ION','T','g','M608 253 L731 180',680,228],
+  ['U','UA','a','M319 353 L410 386',363,382],
+  ['U','T','e,n','M320 340 C540 340 680 300 742 189',550,319],
+  ['UA','T','n','M460 395 C680 400 785 305 762 191',690,364],
+  ['D','D','a–z','M735 411 C690 451 820 451 776 410',755,448]
+];
+const descriptions = {
+  S:['起始状态','还没有读取字符。第一步只能读取 j、q 或 x。'],
+  C:['已读取声母','下一步读取 i 或 u；单独的声母还不是完整音节。'],
+  I:['接受状态 · 后缀 i','ji、qi、xi 已是合法音节，也可以继续读取 a、e、n、o、u。'],
+  IA:['接受状态 · 后缀 ia','可以在这里结束，也可继续读取 n 或 o。'],
+  IAN:['接受状态 · 后缀 ian','可以在这里结束；继续读取 g 会组成 iang。'],
+  IN:['接受状态 · 后缀 in','可以在这里结束；继续读取 g 会组成 ing。'],
+  IO:['非接受状态 · 后缀 io','拼写尚未完成，需要继续读取 ng，才能组成 iong。'],
+  ION:['非接受状态 · 后缀 ion','还需要读取 g，才能组成完整后缀 iong。'],
+  U:['接受状态 · 后缀 u','ju、qu、xu 已是合法音节；还可读取 a、e、n。'],
+  UA:['非接受状态 · 后缀 ua','拼写尚未完成，需要继续读取 n，组成 uan。'],
+  T:['接受状态 · 路径终点','已组成完整音节。继续输入任何字母，都会进入死状态 D。'],
+  D:['死状态 · 无法接受','已经遇到不合法的字母组合。之后读取任何字母都仍然停在 D。']
+};
+let word = $('pinyin-input').value, result = analyze(word), cursor = 0, timer = null, started = false, focusState = null;
+const nodes = {}, edges = [];
+function svgEl(tag, attributes, text) {
+  const el = document.createElementNS(NS, tag);
+  for(const [key,value] of Object.entries(attributes)) el.setAttribute(key, value);
+  if(text !== undefined) el.textContent = text;
+  return el;
+}
+for(const [from,to,label,path,lx,ly] of paths){
+  const g = svgEl('g',{class:'edge'});
+  g.append(svgEl('path',{d:path,class:'edge-path'}),svgEl('text',{x:lx,y:ly,class:'edge-label','text-anchor':'middle'},label));
+  $('graph-edges').append(g); edges.push({from,to,el:g});
+}
+for(const [name,[x,y]] of Object.entries(positions)){
+  const g = svgEl('g',{class:'node'+(name==='D'?' dead':''),transform:`translate(${x} ${y})`,tabindex:'0',role:'button','aria-label':`状态 ${name}，${descriptions[name][0]}`});
+  g.append(svgEl('circle',{r:25,class:'outer'}));
+  if(FINAL.has(name))g.append(svgEl('circle',{r:20,class:'inner'}));
+  g.append(svgEl('text',{x:0,y:1},name));
+  const inspect = () => {focusState=name; renderInsight(name);};
+  g.addEventListener('click',inspect);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect();}});
+  $('graph-nodes').append(g);nodes[name]=g;
+}
+function stop(){if(timer)clearInterval(timer);timer=null;}
+function loadWord(value){stop();word=value;result=analyze(word);cursor=0;started=false;focusState=null;$('pinyin-input').value=value;render();}
+function currentState(){return cursor===0?'S':result.steps[cursor-1].to;}
+function renderInsight(state){
+  $('state-badge').textContent=state??'!';
+  $('state-title').textContent=state?`${state} · ${descriptions[state][0]}`:'字母表以外的字符';
+  $('state-detail').textContent=state?descriptions[state][1]:'输入包含 a–z 以外的字符，原程序会立即返回 False。';
+}
+function render(){
+  const done=started&&cursor===result.steps.length, state=currentState(), visited=new Set(['S',...result.steps.slice(0,cursor).map(step=>step.to)]);
+  $('read-count').textContent=`${cursor} / ${Array.from(word).length}`;
+  $('letter-strip').replaceChildren();
+  if(word===''){const empty=document.createElement('span');empty.className='letter empty';empty.textContent='ε · 空串';$('letter-strip').append(empty);}
+  for(const [i,ch] of Array.from(word).entries()){
+    const span=document.createElement('span');span.className='letter'+(i<cursor?' read':'')+(i===cursor-1?' current':'')+(i<cursor&&(result.steps[i]?.outside||result.steps[i]?.to==='D')?' bad':'');span.textContent=ch===' '?'␠':ch==='\n'?'↵':ch;span.title=`第 ${i+1} 个字符：${JSON.stringify(ch)}`;$('letter-strip').append(span);
+  }
+  for(const [name,el] of Object.entries(nodes)){el.classList.toggle('visited',visited.has(name));el.classList.toggle('active',name===state);}
+  for(const edge of edges)edge.el.classList.toggle('active',result.steps.slice(0,cursor).some(step=>step.from===edge.from&&step.to===edge.to));
+  $('play').textContent=timer?'Ⅱ 暂停演示':done?'↺ 再演示一次':'▶ 自动演示';
+  $('step').disabled=done;$('finish').disabled=done;
+  const verdict=$('verdict');verdict.className='verdict';
+  if(!started){$('verdict-title').textContent='准备就绪';$('verdict-detail').textContent='按 Enter 立即识别，或点击“自动演示”，让字母一个个出发。';}
+  else if(done){
+    verdict.classList.add(result.accepted?'accepted':'rejected');
+    $('verdict-title').textContent=result.accepted?'接受 · 是合法音节':'拒绝 · 不在识别范围内';
+    $('verdict-detail').textContent=result.accepted?`已读完 ${cursor} 个字符，停在接受状态 ${state}。`:state===null?`第 ${cursor} 个字符 ${JSON.stringify(result.steps[cursor-1].ch)} 不在小写字母表中，直接拒绝。`:state==='D'?'输入中出现不合法的字母组合，最终停在死状态 D。':word===''?'空串没有组成音节，最终停在初始状态 S。':`已读完输入，停在非接受状态 ${state}；拼写还未完成。`;
+  }else{$('verdict-title').textContent=`读取中 · 当前状态 ${state}`;$('verdict-detail').textContent=state==='D'?'已进入死状态，后续字母都无法让本次输入被接受。':FINAL.has(state)?'当前状态可以接受，但还有字符没读完，继续前进。':'当前还没有组成完整音节，继续读取下一个字符。';}
+  $('trace').replaceChildren();
+  function traceNode(label){const span=document.createElement('span');span.className='trace-node';span.textContent=label;$('trace').append(span);}
+  traceNode('S');for(const step of result.steps.slice(0,cursor)){const arrow=document.createElement('em');arrow.textContent=`— ${step.ch===' '?'␠':step.ch} →`;$('trace').append(arrow);traceNode(step.to??'拒绝');}
+  renderInsight(focusState??state);
+}
+function advance(){started=true;focusState=null;if(cursor<result.steps.length)cursor++;if(cursor===result.steps.length)stop();render();}
+$('pinyin-input').addEventListener('input',e=>loadWord(e.target.value));
+$('input-form').addEventListener('submit',e=>{e.preventDefault();finish();});
+function finish(){stop();started=true;cursor=result.steps.length;focusState=null;render();}
+$('finish').addEventListener('click',finish);
+$('step').addEventListener('click',advance);
+$('reset').addEventListener('click',()=>loadWord(word));
+$('play').addEventListener('click',()=>{
+  if(timer){stop();render();return;}
+  if(started&&cursor===result.steps.length){cursor=0;started=false;}
+  started=true;focusState=null;
+  if(result.steps.length===0){render();return;}
+  timer=setInterval(advance,850);render();
+});
+document.querySelectorAll('[data-word]').forEach(button=>button.addEventListener('click',()=>loadWord(button.dataset.word)));
+const characters='机 家 间 江 交 街 今 京 炯 九 居 捐 决 军 七 恰 千 枪 桥 切 亲 青 穷 秋 区 全 缺 群 西 虾 先 香 小 些 心 星 兄 休 需 宣 学 寻'.split(' ');
+function renderLibrary(initial){
+  document.querySelectorAll('[data-filter]').forEach(button=>button.setAttribute('aria-selected',String(button.dataset.filter===initial)));
+  $('collection-title').textContent=`声母 ${initial} · 14 个音节`;$('syllable-grid').replaceChildren();
+  for(const syllable of WORDS.filter(word=>word.startsWith(initial))){const button=document.createElement('button');button.setAttribute('aria-label',`体验音节 ${syllable}`);const text=document.createElement('span');text.className='syllable';text.textContent=syllable;const hanzi=document.createElement('span');hanzi.className='hanzi';hanzi.textContent=characters[WORDS.indexOf(syllable)];button.append(text,hanzi);button.addEventListener('click',()=>{loadWord(syllable);$('experiment').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});$('pinyin-input').focus({preventScroll:true});});$('syllable-grid').append(button);}
+}
+document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>renderLibrary(button.dataset.filter)));
+document.querySelectorAll('[role="tab"]').forEach((button,index,buttons)=>button.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const next=buttons[(index+(e.key==='ArrowRight'?1:2))%3];next.focus();renderLibrary(next.dataset.filter);}}));
+$('test-button').addEventListener('click',()=>{
+  const button=$('test-button');button.disabled=true;button.textContent='正在检查…';
+  setTimeout(()=>{try{const tests=runTests();$('test-output').textContent=tests.failures.length?`发现 ${tests.failures.length} 个不一致结果。`:`全部通过：${tests.valid} 个合法音节 · ${tests.invalid} 个边界输入 · ${tests.mutations.toLocaleString()} 个编辑输入。`;button.textContent=tests.failures.length?'重新检查 ↗':'✓ 检查通过';}catch{$('test-output').textContent='检查未完成，请重试。';button.textContent='重新检查 ↗';}finally{button.disabled=false;}},30);
+});
+const PYTHON_SOURCE = "\"\"\"识别以 j、q、x 开头的小写、无声调单个拼音音节。\n\n运行示例：python pinyin_dfa.py ji qiang xue jio jua\n运行测试：python pinyin_dfa.py --test\n不带参数运行时，可输入一个待识别字符串。\n仅使用 Python 标准库。\n\"\"\"\n\nimport sys\nfrom string import ascii_lowercase\n\n\nSIGMA = frozenset(ascii_lowercase)\nSTART = \"S\"\nDEAD = \"D\"\nFINAL = frozenset({\"I\", \"IA\", \"IAN\", \"IN\", \"U\", \"T\"})\n\n# 有效转移与设计表一一对应；没有列出的转移均进入死状态 D。\nEDGES = {\n    \"S\": {\"j\": \"C\", \"q\": \"C\", \"x\": \"C\"},\n    \"C\": {\"i\": \"I\", \"u\": \"U\"},\n    \"I\": {\"a\": \"IA\", \"e\": \"T\", \"n\": \"IN\", \"o\": \"IO\", \"u\": \"T\"},\n    \"IA\": {\"n\": \"IAN\", \"o\": \"T\"},\n    \"IAN\": {\"g\": \"T\"},\n    \"IN\": {\"g\": \"T\"},\n    \"IO\": {\"n\": \"ION\"},\n    \"ION\": {\"g\": \"T\"},\n    \"U\": {\"a\": \"UA\", \"e\": \"T\", \"n\": \"T\"},\n    \"UA\": {\"n\": \"T\"},\n    \"T\": {},\n    \"D\": {},\n}\nQ = frozenset(EDGES)\n\n# 补全为 Q × SIGMA -> Q 的全函数，包括 D 上的自环。\nDELTA = {\n    state: {ch: EDGES[state].get(ch, DEAD) for ch in SIGMA}\n    for state in Q\n}\n\n\ndef recognize(text: str) -> bool:\n    \"\"\"读完整个字符串后，仅当最终状态属于 FINAL 时接受。\"\"\"\n    state = START\n    for ch in text:\n        if ch not in SIGMA:\n            return False\n        state = DELTA[state][ch]\n    return state in FINAL\n\n\ndef self_test() -> None:\n    # 独立列出的合法音节作为测试标准，不用于 recognize 的识别逻辑。\n    expected = set(\"\"\"\n        ji jia jian jiang jiao jie jin jing jiong jiu ju juan jue jun\n        qi qia qian qiang qiao qie qin qing qiong qiu qu quan que qun\n        xi xia xian xiang xiao xie xin xing xiong xiu xu xuan xue xun\n    \"\"\".split())\n    rejected = {\n        \"\", \"j\", \"q\", \"x\", \"jio\", \"jion\", \"jua\", \"qio\", \"qion\", \"qua\",\n        \"xio\", \"xion\", \"xua\", \"ja\", \"qe\", \"xo\", \"jii\", \"jiongx\", \"juang\",\n        \"qong\", \"xuang\", \"jü\", \"jv\", \"JI\", \"Ji\", \"ji1\", \"jī\", \" ji\", \"ji \",\n        \"j i\", \"ji\\n\", \"ji\\t\", \"ji\\x00\", \"jiqi\", \"ni\", \"你好\", \"ｊｉ\",\n    }\n    for word in expected:\n        assert recognize(word), f\"误拒绝：{word!r}\"\n    for word in rejected:\n        assert not recognize(word), f\"误接受：{word!r}\"\n\n    # 每个合法音节的所有单字符插入、删除、替换，包含合法及非法结果。\n    mutations = set()\n    for word in expected:\n        for i in range(len(word) + 1):\n            for ch in SIGMA:\n                mutations.add(word[:i] + ch + word[i:])\n        for i in range(len(word)):\n            mutations.add(word[:i] + word[i + 1:])\n            for ch in SIGMA:\n                mutations.add(word[:i] + ch + word[i + 1:])\n    for word in mutations:\n        assert recognize(word) == (word in expected), f\"识别结果错误：{word!r}\"\n\n    # 检查每一对 (状态, 字符) 都有唯一、合法的目标状态。\n    assert len(Q) == 12 and START in Q and FINAL \u003c= Q\n    assert all(set(DELTA[state]) == SIGMA for state in Q)\n    assert all(target in Q for row in DELTA.values() for target in row.values())\n    assert all(target == DEAD for target in DELTA[DEAD].values())\n    print(f\"合法音节：{len(expected)}/{len(expected)} 通过\")\n    print(f\"非法及边界输入：{len(rejected)}/{len(rejected)} 通过\")\n    print(f\"去重后的单字符编辑输入：{len(mutations)}/{len(mutations)} 通过\")\n    print(f\"转移函数完整性：{len(Q)} 个状态 × {len(SIGMA)} 个字符，通过\")\n\n\ndef main() -> None:\n    args = sys.argv[1:]\n    if args == [\"--test\"]:\n        self_test()\n        return\n    words = args or [input(\"请输入一个小写、无声调拼音音节：\")]\n    for word in words:\n        result = \"接受\" if recognize(word) else \"拒绝\"\n        print(f\"{word!r}: {result}\")\n\n\nif __name__ == \"__main__\":\n    main()\n";
+document.querySelectorAll('[data-source]').forEach(button=>button.addEventListener('click',()=>{
+  $('python-code').textContent=PYTHON_SOURCE;
+  $('source-dialog').showModal();
+}));
+document.querySelectorAll('[data-python-download]').forEach(link=>link.addEventListener('click',event=>{
+  event.preventDefault();
+  const url=URL.createObjectURL(new Blob([PYTHON_SOURCE],{type:'text/plain;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='pinyin_dfa.py';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}));
+$('close-dialog').addEventListener('click',()=>$('source-dialog').close());
+$('source-dialog').addEventListener('click',event=>{if(event.target===$('source-dialog')){const r=$('source-dialog').getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)$('source-dialog').close();}});
+renderLibrary('j');render();
+
+})();
+</script>
+</body>
+</html>
